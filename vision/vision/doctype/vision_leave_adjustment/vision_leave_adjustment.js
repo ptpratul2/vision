@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Pratul Tripathi and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("Vaaman Leave Adjustment", {
+frappe.ui.form.on("Vision Leave Adjustment", {
 	onload: function (frm) {
 		if (!frm.doc.posting_date) {
 			frm.set_value("posting_date", frappe.datetime.get_today());
@@ -50,7 +50,7 @@ frappe.ui.form.on("Vaaman Leave Adjustment", {
 			return;
 		}
 		frappe.call({
-			method: "vision.vision.doctype.vaaman_leave_adjustment.vaaman_leave_adjustment.get_allocation_and_balance",
+			method: "vision.vision.doctype.vision_leave_adjustment.vision_leave_adjustment.get_allocation_and_balance",
 			args: {
 				employee: frm.doc.employee,
 				leave_type: frm.doc.leave_type,

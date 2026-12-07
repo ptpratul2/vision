@@ -6,13 +6,26 @@ from hrms.hr.doctype.leave_policy_assignment.leave_policy_assignment import (
 	LeavePolicyAssignment,
 )
 
-PRORATED_LEAVE_TYPES = frozenset({"Casual Leave", "Sick Leave"})
+DEFAULT_PRORATED_LEAVE_TYPES = frozenset({"Casual Leave", "Sick Leave"})
+PRORATED_LEAVE_TYPES = DEFAULT_PRORATED_LEAVE_TYPES
+DEFAULT_JOINING_CUTOFF_DAY = 15
+
+
+def _get_prorated_leave_types():
+	configured = frappe.conf.get("vision_prorated_leave_types")
+	if configured:
+		return frozenset(configured)
+	return DEFAULT_PRORATED_LEAVE_TYPES
+
+
+def _get_joining_cutoff_day():
+	return int(frappe.conf.get("vision_joining_cutoff_day") or DEFAULT_JOINING_CUTOFF_DAY)
 
 
 def get_eligibility_start_date(date_of_joining):
-	"""First eligible month per Vaaman policy (aligned with leave application server script)."""
+	"""First eligible month based on configured joining cutoff day (default: 15th)."""
 	doj = getdate(date_of_joining)
-	if doj.day <= 15:
+	if doj.day <= _get_joining_cutoff_day():
 		return get_first_day(doj)
 	return get_first_day(add_months(doj, 1))
 
@@ -50,7 +63,7 @@ class CustomLeavePolicyAssignment(LeavePolicyAssignment):
 		self.effective_from = get_eligibility_start_date(date_of_joining)
 
 	def get_new_leaves(self, annual_allocation, leave_details, date_of_joining):
-		if leave_details.name in PRORATED_LEAVE_TYPES:
+		if leave_details.name in _get_prorated_leave_types():
 			precision = get_field_precision(
 				frappe.get_meta("Leave Allocation").get_field("new_leaves_allocated")
 			)

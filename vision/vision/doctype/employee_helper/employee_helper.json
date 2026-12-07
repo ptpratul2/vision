@@ -11,7 +11,8 @@
   "attendance_by",
   "face_embeddings",
   "fcm_token",
-  "permission_banner_shown"
+  "permission_banner_shown",
+  "registered_device_id"
  ],
  "fields": [
   {
@@ -30,7 +31,7 @@
    "fieldname": "given_features",
    "fieldtype": "Table",
    "label": "Given Features",
-   "options": "Vaaman Features Child"
+   "options": "Vision Features Child"
   },
   {
    "fieldname": "face_embeddings",
@@ -53,6 +54,11 @@
    "fieldtype": "Select",
    "label": "Attendance By",
    "options": "\nFace and geo\nEmployee checkin"
+  },
+  {
+   "fieldname": "registered_device_id",
+   "fieldtype": "Data",
+   "label": "Registered Device ID"
   }
  ],
  "grid_page_length": 50,

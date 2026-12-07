@@ -3,6 +3,20 @@ import frappe
 from frappe.utils import getdate, add_months, formatdate
 
 def execute(filters=None):
+    filters = filters or {}
+    columns = [
+        {"label": "Attendance", "fieldname": "attendance_name", "fieldtype": "Link", "options": "Attendance", "width": 180},
+        {"label": "Employee", "fieldname": "employee", "fieldtype": "Link", "options": "Employee", "width": 150},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 200},
+        {"label": "Branch", "fieldname": "branch", "fieldtype": "Link", "options": "Branch", "width": 150},
+        {"label": "Date", "fieldname": "attendance_date", "fieldtype": "Date", "width": 120},
+        {"label": "Overtime Hours", "fieldname": "overtime_hour", "fieldtype": "Float", "width": 120},
+        {"label": "Total Uploaded Overtime", "fieldname": "total_uploaded_overtime", "fieldtype": "Float", "width": 150}
+    ]
+
+    if not (frappe.db.table_exists("OverTime Import") and frappe.db.table_exists("Overtime Import Item")):
+        return columns, []
+
     conditions = ["1=1"]  
     values = {}
 
@@ -67,16 +81,5 @@ def execute(filters=None):
 
         ORDER BY attendance_date DESC
     """,values, as_dict=True)
-
-
-    columns = [
-        {"label": "Attendance", "fieldname": "attendance_name", "fieldtype": "Link", "options": "Attendance", "width": 180},
-        {"label": "Employee", "fieldname": "employee", "fieldtype": "Link", "options": "Employee", "width": 150},
-        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 200},
-        {"label": "Branch", "fieldname": "branch", "fieldtype": "Link", "options": "Branch", "width": 150},
-        {"label": "Date", "fieldname": "attendance_date", "fieldtype": "Date", "width": 120},
-        {"label": "Overtime Hours", "fieldname": "overtime_hour", "fieldtype": "Float", "width": 120},
-        {"label": "Total Uploaded Overtime", "fieldname": "total_uploaded_overtime", "fieldtype": "Float", "width": 150}
-    ]
 
     return columns, data

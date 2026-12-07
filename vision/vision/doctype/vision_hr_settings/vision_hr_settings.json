@@ -10,7 +10,8 @@
   "given_features",
   "attendance_by",
   "app_version",
-  "shift_end_cushion"
+  "shift_end_cushion",
+  "device_binding"
  ],
  "fields": [
   {
@@ -27,7 +28,7 @@
    "fieldname": "given_features",
    "fieldtype": "Table",
    "label": "Given Features",
-   "options": "Vaaman Features Child"
+   "options": "Vision Features Child"
   },
   {
    "fieldname": "app_version",
@@ -45,6 +46,12 @@
    "fieldtype": "Select",
    "label": "Attendance By",
    "options": "\nFace and geo\nEmployee checkin"
+  },
+  {
+   "default": "0",
+   "fieldname": "device_binding",
+   "fieldtype": "Check",
+   "label": "Device Binding"
   }
  ],
  "grid_page_length": 50,
@@ -53,7 +60,7 @@
  "modified": "2026-08-06 08:34:51.708217",
  "modified_by": "Administrator",
  "module": "Vision",
- "name": "VaamanHR Settings",
+ "name": "Vision HR Settings",
  "owner": "Administrator",
  "permissions": [
   {

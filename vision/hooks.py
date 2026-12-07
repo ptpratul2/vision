@@ -165,10 +165,7 @@ doc_events = {
         "on_cancel": "vision.vision.over_time.cancel_compensatory_leave",
         "on_update_after_submit": "vision.vision.over_time.recalculate_compensatory_leave_on_update",
     },
-    "Payment Request": {
-        "on_submit": "vision.purchase_invoice.validate_invoice_outstanding"
-    },
-        "Salary Slip": {
+    "Salary Slip": {
         "before_save": "vision.vision.salary_slip_hooks.calculate_overtime_hours",
         "validate":[ "vision.vision.weekly_off.set_total_weekly_off",
                     "vision.vision.weekly_off.before_save"]
@@ -178,9 +175,6 @@ doc_events = {
     },
     "App Announcement": {
         "on_submit": "vision.api2.send_fcm_notification"
-    },
-    "Purchase Receipt": {
-        "on_submit": "vision.draft_purchase_invoice.auto_create_purchase_invoice"
     },
     "Salary Structure Assignment": {
         "before_save": "vision.vision.salery_component_field_add_buttton.on_salary_assignment_update"
@@ -208,19 +202,6 @@ doc_events = {
 # 	"monthly": [
 # 		"vision.tasks.monthly"
 # 	],
-# }
-# scheduler_events = {
-    # "daily": [
-    #     "vision.purchase_invoice.create_payment_request"
-    # ],
-    # "all": [
-    #     "vision.purchase_invoice.create_payment_request"
-    # ],
-    # "cron": {
-    #     "* * * * *": [  # Runs every minute
-    #         "vision.purchase_invoice.create_payment_request"
-    #     ]
-    # }
 # }
 
 scheduler_events = {
@@ -302,7 +283,7 @@ scheduler_events = {
 # --------------------------------
 
 # auth_hooks = [
-# 	"vision.auth.validate"
+# 	"vision.api2.validate_device_on_login"
 # ]
 
 # Automatically update python controller files with type annotations for this app.

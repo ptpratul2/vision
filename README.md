@@ -69,19 +69,22 @@ bench --site site1.local install-app vision
 
 ### Optional HQ FCM proxy
 
-Set in `site_config.json` if you route tokens through Octavision HQ instead of direct FCM:
+Set `hq_url` (and optionally `hq_fcm_proxy_method`) in `site_config.json` if you use `vision.api2.get_fcm_url()` to route FCM notifications through an HQ proxy instead of direct FCM:
 
 ```json
 {
-  "hq_url": "https://cnd.octavision.in"
+  "hq_url": "https://hq.example.com"
 }
 ```
 
-Default when unset: `https://cnd.octavision.in`.
+### Branch & Site Settings
 
-### Vaaman / branch settings
-
-**VaamanHR Settings** and **Vaaman Settings** (per branch) control mobile feature flags, device binding, shift cushions, and optional accounts automation—see the linked docs for field-level detail.
+- **Vision HR Settings** (per branch) controls mobile feature flags, `attendance_by`, `app_version`, `shift_end_cushion`, and `device_binding` (when `vision.api2.validate_device_on_login` is enabled in `auth_hooks`).
+- Optional `site_config.json` keys:
+  - `announcement_base_url`: Base URL prefix for relative `App Announcement` images (defaults to the current site URL via `frappe.utils.get_url()`).
+  - `salary_slip_print_format`: Print Format name used by `download_salary_slip_pdf` (falls back to default Print Format when unset).
+  - `vision_prorated_leave_types`: List of Leave Types prorated monthly in `CustomLeavePolicyAssignment` (defaults to `["Casual Leave", "Sick Leave"]`).
+  - `vision_joining_cutoff_day`: Day-of-month joining cutoff for first-month leave eligibility (defaults to `15`).
 
 ## Development
 

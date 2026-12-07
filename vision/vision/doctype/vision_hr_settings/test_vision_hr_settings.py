@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestVaamanHRSettings(FrappeTestCase):
+class TestVisionHRSettings(FrappeTestCase):
 	pass

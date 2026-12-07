@@ -9,7 +9,7 @@ from frappe.utils import cint, flt, formatdate, get_link_to_form, getdate
 from hrms.hr.doctype.leave_application.leave_application import get_leave_balance_on
 
 
-class VaamanLeaveAdjustment(Document):
+class VisionLeaveAdjustment(Document):
 	def validate(self):
 		self.set_employee_details()
 		self.validate_allocation()

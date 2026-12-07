@@ -192,13 +192,13 @@ def determine_status(employee, last_checkin):
         branch = frappe.db.get_value("Employee", employee, "branch")
         if branch:
             settings_name = frappe.db.get_value(
-                "VaamanHR Settings",
+                "Vision HR Settings",
                 {"branch": branch},
                 "name",
             )
             if settings_name:
                 cushion_val = frappe.db.get_value(
-                    "VaamanHR Settings",
+                    "Vision HR Settings",
                     settings_name,
                     "shift_end_cushion",
                 )
@@ -390,14 +390,14 @@ def get_vaamanhr_settings():
 
         if branch:
             settings_name = frappe.db.get_value(
-                "VaamanHR Settings",
+                "Vision HR Settings",
                 {"branch": branch},
                 "name",
             )
 
             if settings_name:
                 settings_doc = frappe.get_doc(
-                    "VaamanHR Settings", settings_name
+                    "Vision HR Settings", settings_name
                 )
 
                 response["shift_end_cushion"] = (
@@ -479,8 +479,12 @@ def get_active_announcements():
         announcements = frappe.db.sql(query, {"today": today}, as_dict=True)
         
         for ann in announcements:
-            if ann.image:
-                ann.image = f"https://vidhi.vaaman.in{ann.image}"
+            if ann.image and not ann.image.startswith(("http://", "https://")):
+                base_url = frappe.conf.get("announcement_base_url")
+                if base_url:
+                    ann.image = f"{base_url.rstrip('/')}{ann.image}"
+                else:
+                    ann.image = frappe.utils.get_url(ann.image)
 
         return announcements
 
@@ -862,7 +866,9 @@ def log_geofence_event_batch(employee, events):
 
 
 @frappe.whitelist()
-def create_employee_with_user(first_name, last_name, email, company, date_of_joining, gender, date_of_birth, create_user):
+def create_employee_with_user(first_name, last_name, email, company=None, date_of_joining=None, gender=None, date_of_birth=None, create_user=1):
+    if not company:
+        company = frappe.defaults.get_global_default("company") or frappe.db.get_value("Company", {}, "name")
     should_create_user = frappe.utils.cint(create_user) == 1
     if not all([first_name, email, company, date_of_joining, gender, date_of_birth]):
         frappe.throw("All mandatory fields are required.")
@@ -1409,6 +1415,15 @@ def get_salary_slip_details(employee, month, year):
         frappe.throw(f"An unexpected error occurred: {e}")
 
 
+def _get_salary_slip_print_format():
+    configured = frappe.conf.get("salary_slip_print_format")
+    if configured and frappe.db.exists("Print Format", configured):
+        return configured
+    if frappe.db.exists("Print Format", "Vaaman Salary Slip Head Office"):
+        return "Vaaman Salary Slip Head Office"
+    return None
+
+
 @frappe.whitelist()
 def download_salary_slip_pdf(docname):
     try:
@@ -1421,7 +1436,7 @@ def download_salary_slip_pdf(docname):
         pdf_content = frappe.get_print(
             "Salary Slip",
             docname,
-            print_format="Vaaman Salary Slip Head Office",
+            print_format=_get_salary_slip_print_format(),
             as_pdf=True,
         )
 
@@ -2046,7 +2061,7 @@ def get_filtered_historical_paths_with_sql(date, department=None, branch=None, c
             ON st.name = COALESCE(sa.shift_type, e.default_shift) 
         LEFT JOIN `tabBranch Unit` bu 
             ON bu.name = l.branch_unit 
-        LEFT JOIN `tabVaamanHR Settings` vhs 
+        LEFT JOIN `tabVision HR Settings` vhs 
             ON vhs.branch = e.branch 
         WHERE 
             {where_clause} 
@@ -2314,6 +2329,12 @@ def get_approver_team_status():
 
 
 def validate_device_on_login(login_manager):
+    if not (
+        frappe.get_meta("Vision HR Settings").has_field("device_binding")
+        and frappe.get_meta("Employee Helper").has_field("registered_device_id")
+    ):
+        return
+
     user = login_manager.user
     
     # Bypass for administrators or system managers
@@ -2334,9 +2355,9 @@ def validate_device_on_login(login_manager):
     emp_id = emp_data.name
     branch = emp_data.branch
     
-    # 2. Check if device binding is enabled for this branch in VaamanHR Settings
+    # 2. Check if device binding is enabled for this branch in Vision HR Settings
     device_binding_enabled = frappe.db.get_value(
-        "VaamanHR Settings", 
+        "Vision HR Settings", 
         {"branch": branch}, 
         "device_binding"
     )
@@ -2796,8 +2817,11 @@ def get_gateway_headers():
 
 
 def get_fcm_url():
-    hq_url = frappe.conf.get("hq_url", "https://cnd.octavision.in")
-    return f"{hq_url}/api/method/octavision_hq.api.fcm_proxy"
+    hq_url = frappe.conf.get("hq_url")
+    if not hq_url:
+        frappe.throw(_("Missing 'hq_url' in site configuration."))
+    proxy_method = frappe.conf.get("hq_fcm_proxy_method", "octavision_hq.api.fcm_proxy")
+    return f"{hq_url.rstrip('/')}/api/method/{proxy_method}"
 
 
 @frappe.whitelist()

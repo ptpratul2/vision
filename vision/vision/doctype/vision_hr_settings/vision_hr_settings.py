@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class VaamanFeaturesChild(Document):
+class VisionHRSettings(Document):
 	pass

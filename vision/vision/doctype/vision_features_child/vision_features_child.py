@@ -1,9 +1,9 @@
-# Copyright (c) 2024, Pratul Tripathi and contributors
+# Copyright (c) 2025, Pratul Tripathi and contributors
 # For license information, please see license.txt
 
 # import frappe
 from frappe.model.document import Document
 
 
-class VaamanSettings(Document):
+class VisionFeaturesChild(Document):
 	pass

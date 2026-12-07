@@ -2132,6 +2132,9 @@ def get_chart_data(attendance_map: dict, filters: Filters) -> dict:
 
 
 def get_total_overtime(employee: str, filters: Filters) -> float:
+    if not (frappe.db.table_exists("OverTime Import") and frappe.db.table_exists("Overtime Import Item")):
+        return 0
+
     from_date = f"{filters.year}-{filters.month}-01"
     to_date = f"{filters.year}-{filters.month}-{get_total_days_in_month(filters)}"
 
@@ -2149,6 +2152,9 @@ def get_total_overtime(employee: str, filters: Filters) -> float:
 
 
 def get_additional_ot(employee, filters):
+    if not (frappe.db.table_exists("OT Adjustment") and frappe.db.table_exists("ot adjustment item")):
+        return 0
+
     month_date = f"{filters.year}-{filters.month}-01"
 
     total = frappe.db.sql("""
