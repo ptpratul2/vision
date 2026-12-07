@@ -86,6 +86,8 @@ jobs:
       - name: Install apps
         working-directory: /home/runner/frappe-bench
         run: |
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
+          chmod 600 ~/.my.cnf
           bench get-app --branch version-16 erpnext
           bench get-app --branch version-16 hrms
           bench get-app vision "${{ github.workspace }}"
