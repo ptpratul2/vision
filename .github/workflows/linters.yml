@@ -1,0 +1,49 @@
+name: Linters
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-ruff@v3
+
+      - name: Ruff check (errors and undefined names)
+        run: ruff check vision --select E9,F63,F7,F82,F821
+
+      - name: Python compile
+        run: python -m compileall -q vision
+
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pre-commit and ruff
+        run: pip install pre-commit ruff
+
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure
+        continue-on-error: false
+
+  semgrep:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Frappe framework semgrep rules
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/python
