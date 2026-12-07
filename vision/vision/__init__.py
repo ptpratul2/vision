@@ -1,2 +1,2 @@
-from . import patches
-from .import update_field_options
+from . import patches  # noqa: F401
+from . import update_field_options  # noqa: F401

@@ -99,6 +99,40 @@ def get_local_now():
     except Exception:
         return now_datetime()
 
+
+_FCM_ACCESS_TOKEN_CACHE = {"token": None, "expires_at": 0.0}
+FCM_MESSAGING_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
+
+
+def get_google_access_token():
+    """OAuth access token for Firebase Cloud Messaging (HTTP v1)."""
+    now_ts = time.time()
+    cached = _FCM_ACCESS_TOKEN_CACHE
+    if cached["token"] and cached["expires_at"] > now_ts + 60:
+        return cached["token"]
+
+    cred_path = frappe.get_site_path("private", "files", "firebase-service-account.json")
+    if not os.path.exists(cred_path):
+        frappe.log_error("firebase-service-account.json not found in site private/files", "FCM Config")
+        return None
+
+    try:
+        credentials = service_account.Credentials.from_service_account_file(
+            cred_path,
+            scopes=[FCM_MESSAGING_SCOPE],
+        )
+        credentials.refresh(Request())
+        cached["token"] = credentials.token
+        if getattr(credentials, "expiry", None):
+            cached["expires_at"] = credentials.expiry.timestamp()
+        else:
+            cached["expires_at"] = now_ts + 3500
+        return cached["token"]
+    except Exception as exc:
+        frappe.log_error(str(exc), "FCM Token Error")
+        return None
+
+
 def get_shift_end_datetime(employee, checkin_time):
     """
     Finds the Shift End datetime.
