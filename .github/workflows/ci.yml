@@ -104,6 +104,6 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app vision --module vision.tests.test_vision_app
+          bench --site test_site run-tests --app vision --module vision.tests.test_vision_app --lightmode
         env:
           TYPE: server
