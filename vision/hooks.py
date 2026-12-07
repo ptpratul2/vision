@@ -1,12 +1,13 @@
-# in hooks.py
-from .vision.patches import apply_monkey_patch
 app_name = "vision"
-app_title = "Vision"
-app_publisher = "Pratul Tripathi"
-app_description = "Exended Feature for HR Module"
+app_title = "Vision HRMS Backend"
+app_publisher = "Octavision Software Solutions Pvt Ltd"
+app_description = (
+	"REST APIs and HRMS extensions for the Vision mobile app: attendance, geofencing, "
+	"leave, approvals, payroll, push notifications, and reporting."
+)
 app_email = "ptpratul2@gmail.com"
-app_license = "mit"
-# required_apps = []
+app_license = "MIT"
+required_apps = ["frappe/hrms"]
 
 # Includes in <head>
 # ------------------
@@ -370,5 +371,3 @@ fixtures = [
         ],
     },
 ]
-# Ensure the function is called during startup
-apply_monkey_patch()
