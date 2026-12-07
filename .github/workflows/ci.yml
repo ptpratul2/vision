@@ -61,7 +61,7 @@ jobs:
             ${{ runner.os }}-pip-v16-
 
       - name: Install MariaDB Client
-        run: sudo apt-get update && sudo apt-get install -y mariadb-client-10.6
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
 
       - name: Setup bench (Frappe v16)
         run: |
