@@ -99,4 +99,4 @@ MIT — Copyright (c) 2026 Octavision Software Solutions Pvt Ltd. See [license.t
 
 ## Publisher contact
 
-App email (support contact in hooks): **ptpratul2@gmail.com**
+App email (support contact in hooks): **support@octavision.in**

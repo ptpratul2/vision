@@ -5,7 +5,7 @@ app_description = (
 	"REST APIs and HRMS extensions for the Vision mobile app: attendance, geofencing, "
 	"leave, approvals, payroll, push notifications, and reporting."
 )
-app_email = "ptpratul2@gmail.com"
+app_email = "support@octavision.in"
 app_license = "MIT"
 required_apps = ["frappe/hrms"]
 

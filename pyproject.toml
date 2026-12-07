@@ -1,7 +1,7 @@
 [project]
 name = "vision"
 authors = [
-    { name = "Octavision Software Solutions Pvt Ltd", email = "ptpratul2@gmail.com" }
+    { name = "Octavision Software Solutions Pvt Ltd", email = "support@octavision.in" }
 ]
 description = "Backend APIs and HR extensions for the Vision HRMS mobile app (attendance, leave, payroll, and approvals)."
 requires-python = ">=3.14,<3.15"
