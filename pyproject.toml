@@ -4,7 +4,7 @@ authors = [
     { name = "Octavision Software Solutions Pvt Ltd", email = "ptpratul2@gmail.com" }
 ]
 description = "Backend APIs and HR extensions for the Vision HRMS mobile app (attendance, leave, payroll, and approvals)."
-requires-python = ">=3.11"
+requires-python = ">=3.14,<3.15"
 readme = "README.md"
 license = { text = "MIT" }
 dynamic = ["version"]
