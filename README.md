@@ -1,7 +1,102 @@
-## Vision
+# Vision
 
-Exended Feature for HR Module
+Vision is a Frappe app that extends [Frappe HRMS](https://github.com/frappe/hrms) with REST APIs and server-side logic for the **Vision HRMS mobile app** by Octavision Software Solutions Pvt Ltd. It covers day-to-day employee workflows—check-in/out, geofencing, leave and attendance, manager approvals, payroll visibility, and push notifications—while adding reporting and payroll-related customizations on the desk.
 
-#### License
+- **Website:** https://vision.octavision.in  
+- **Documentation:** https://vision.octavision.in/docs  
+- **Support:** https://vision.octavision.in/support  
+- **Terms:** https://vision.octavision.in/terms  
+- **Privacy:** https://vision.octavision.in/privacy  
 
-mit
+## Features
+
+### Mobile APIs (`vision.api2`)
+
+| Area | Capabilities |
+|------|----------------|
+| **Attendance & shifts** | Current shift summary, check-in/out, geofence logging (single and batch), daily/monthly attendance views, shift reminders, auto checkout |
+| **Leave & comp-off** | Pending requests, approval actions; extends HRMS Attendance, Compensatory Leave, and Leave Policy Assignment |
+| **Approvals** | Pending approvals queue, approve/reject with reasons, approver team status |
+| **Payroll** | Salary slip details, PDF download for employees |
+| **Expenses** | Expense totals and pending expense claims |
+| **Location** | Location log batches, historical path maps, branch units, location health checks |
+| **Notifications** | FCM token storage, push on App Announcement / App Push Notification, optional HQ FCM proxy |
+| **HR admin** | Create employee with user, update profile/face embedding fields, login metadata |
+
+### Desk extensions
+
+- Custom DocTypes (announcements, push notifications, branch units, weekly off masters, location logs, and related settings).
+- Overrides for **Attendance**, **Attendance Request**, **Compensatory Leave Request**, **Leave Policy Assignment**, and **Salary Slip**.
+- Scheduled jobs for attendance policy, holiday sandwich rules, salary component history, and shift reminders.
+- HR reports (monthly attendance, overtime, shift attendance, late entry summary, and related).
+
+## Requirements
+
+- **Frappe Framework** v16 (`version-16` branch)
+- **ERPNext** v16 (installed automatically as an HRMS dependency)
+- **HRMS** v16 (`frappe/hrms`, `version-16` branch)
+- **Python** 3.14 (required by Frappe v16)
+- **MariaDB** 10.6+ and **Redis**
+
+Python packages used by this app (installed into the bench env): `google-auth`, `requests`.
+
+## Installation
+
+```bash
+# New bench on Frappe v16
+bench init frappe-bench --frappe-branch version-16
+cd frappe-bench
+
+bench get-app --branch version-16 erpnext
+bench get-app --branch version-16 hrms
+bench get-app https://github.com/<your-org>/vision  # or a local path
+
+bench new-site site1.local
+bench --site site1.local install-app erpnext
+bench --site site1.local install-app hrms
+bench --site site1.local install-app vision
+```
+
+`required_apps` in `hooks.py` ensures HRMS from `frappe/hrms` is present before Vision is used on Frappe Cloud.
+
+## Configuration
+
+### Firebase Cloud Messaging
+
+1. Add your Firebase service account JSON to the site:  
+   `sites/<site>/private/files/firebase-service-account.json`
+2. Submit **App Push Notification** or **App Announcement** documents to send FCM messages to employees with tokens stored on **Employee Helper**.
+
+### Optional HQ FCM proxy
+
+Set in `site_config.json` if you route tokens through Octavision HQ instead of direct FCM:
+
+```json
+{
+  "hq_url": "https://cnd.octavision.in"
+}
+```
+
+Default when unset: `https://cnd.octavision.in`.
+
+### Vaaman / branch settings
+
+**VaamanHR Settings** and **Vaaman Settings** (per branch) control mobile feature flags, device binding, shift cushions, and optional accounts automation—see the linked docs for field-level detail.
+
+## Development
+
+```bash
+pip install ruff pre-commit
+ruff check vision --select E9,F63,F7,F82,F821
+pre-commit run --all-files
+```
+
+CI runs a full bench on Frappe v16 with HRMS and executes `bench --site test_site run-tests --app vision`.
+
+## License
+
+MIT — Copyright (c) 2026 Octavision Software Solutions Pvt Ltd. See [license.txt](license.txt).
+
+## Publisher contact
+
+App email (support contact in hooks): **ptpratul2@gmail.com**
