@@ -5,3 +5,4 @@ vision.patch.rename_vaaman_doctypes
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+vision.patch.migrate_salary_slip_print_format

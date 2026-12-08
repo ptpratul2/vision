@@ -1415,12 +1415,28 @@ def get_salary_slip_details(employee, month, year):
         frappe.throw(f"An unexpected error occurred: {e}")
 
 
-def _get_salary_slip_print_format():
+def _get_salary_slip_print_format(docname=None):
+    """Resolve print format: site_config → Vision HR Settings (branch) → Salary Slip default."""
     configured = frappe.conf.get("salary_slip_print_format")
     if configured and frappe.db.exists("Print Format", configured):
         return configured
-    if frappe.db.exists("Print Format", "Vaaman Salary Slip Head Office"):
-        return "Vaaman Salary Slip Head Office"
+
+    if docname:
+        employee = frappe.db.get_value("Salary Slip", docname, "employee")
+        if employee:
+            branch = frappe.db.get_value("Employee", employee, "branch")
+            if branch:
+                branch_format = frappe.db.get_value(
+                    "Vision HR Settings",
+                    {"branch": branch},
+                    "salary_slip_print_format",
+                )
+                if branch_format and frappe.db.exists("Print Format", branch_format):
+                    return branch_format
+
+    default_format = frappe.db.get_value("DocType", "Salary Slip", "default_print_format")
+    if default_format and frappe.db.exists("Print Format", default_format):
+        return default_format
     return None
 
 
@@ -1436,7 +1452,7 @@ def download_salary_slip_pdf(docname):
         pdf_content = frappe.get_print(
             "Salary Slip",
             docname,
-            print_format=_get_salary_slip_print_format(),
+            print_format=_get_salary_slip_print_format(docname),
             as_pdf=True,
         )
 

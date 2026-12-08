@@ -79,10 +79,10 @@ Set `hq_url` (and optionally `hq_fcm_proxy_method`) in `site_config.json` if you
 
 ### Branch & Site Settings
 
-- **Vision HR Settings** (per branch) controls mobile feature flags, `attendance_by`, `app_version`, `shift_end_cushion`, and `device_binding` (when `vision.api2.validate_device_on_login` is enabled in `auth_hooks`).
+- **Vision HR Settings** (per branch) controls mobile feature flags, `attendance_by`, `app_version`, `salary_slip_print_format`, `shift_end_cushion`, and `device_binding` (when `vision.api2.validate_device_on_login` is enabled in `auth_hooks`). Salary slip PDFs use branch print format when set, otherwise the **Salary Slip** DocType default print format.
 - Optional `site_config.json` keys:
   - `announcement_base_url`: Base URL prefix for relative `App Announcement` images (defaults to the current site URL via `frappe.utils.get_url()`).
-  - `salary_slip_print_format`: Print Format name used by `download_salary_slip_pdf` (falls back to default Print Format when unset).
+  - `salary_slip_print_format`: Site-wide override for `download_salary_slip_pdf` (overrides branch settings).
   - `vision_prorated_leave_types`: List of Leave Types prorated monthly in `CustomLeavePolicyAssignment` (defaults to `["Casual Leave", "Sick Leave"]`).
   - `vision_joining_cutoff_day`: Day-of-month joining cutoff for first-month leave eligibility (defaults to `15`).
 
@@ -94,7 +94,11 @@ ruff check vision --select E9,F63,F7,F82,F821
 pre-commit run --all-files
 ```
 
-CI runs a full bench on Frappe v16 with HRMS and executes `bench --site test_site run-tests --app vision`.
+CI runs a full bench on Frappe v16 with ERPNext, HRMS, and Vision, then:
+
+```bash
+bench --site test_site run-tests --app vision --module vision.tests.test_vision_app --lightmode
+```
 
 ## License
 

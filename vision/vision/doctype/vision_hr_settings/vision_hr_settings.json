@@ -10,6 +10,7 @@
   "given_features",
   "attendance_by",
   "app_version",
+  "salary_slip_print_format",
   "shift_end_cushion",
   "device_binding"
  ],
@@ -34,6 +35,13 @@
    "fieldname": "app_version",
    "fieldtype": "Int",
    "label": "App Version"
+  },
+  {
+   "fieldname": "salary_slip_print_format",
+   "fieldtype": "Link",
+   "label": "Salary Slip Print Format",
+   "options": "Print Format",
+   "description": "Print format for salary slip PDFs downloaded from the mobile app (employees in this branch)."
   },
   {
    "default": "5",

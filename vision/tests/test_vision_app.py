@@ -6,6 +6,11 @@ class TestVisionApp(FrappeTestCase):
 	def test_vision_app_is_installed(self):
 		self.assertIn("vision", frappe.get_installed_apps())
 
+	def test_app_version(self):
+		import vision
+
+		self.assertEqual(vision.__version__, "1.0.0")
+
 	def test_hooks_metadata(self):
 		import vision.hooks as hooks
 
