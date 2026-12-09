@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -10,6 +12,16 @@ class TestVisionApp(FrappeTestCase):
 		import vision
 
 		self.assertEqual(vision.__version__, "1.0.0")
+
+	def test_pyproject_declares_frappe_dependencies(self):
+		import tomllib
+
+		root = Path(__file__).resolve().parents[2]
+		data = tomllib.loads(root.joinpath("pyproject.toml").read_bytes())
+		deps = data["tool"]["bench"]["frappe-dependencies"]
+		self.assertIn("frappe", deps)
+		self.assertIn("hrms", deps)
+		self.assertIn("16", deps["frappe"])
 
 	def test_hooks_metadata(self):
 		import vision.hooks as hooks
