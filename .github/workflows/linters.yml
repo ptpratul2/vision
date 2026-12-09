@@ -44,11 +44,19 @@ jobs:
 
   semgrep:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
-      - name: Frappe framework semgrep rules
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: p/python
+      - name: Clone Frappe semgrep rules
+        run: git clone --depth 1 https://github.com/frappe/semgrep-rules.git /tmp/frappe-semgrep-rules
+
+      - name: Install semgrep
+        run: pip install semgrep
+
+      - name: Frappe semgrep (security and correctness)
+        run: |
+          semgrep --config=/tmp/frappe-semgrep-rules/rules/security \
+            --config=/tmp/frappe-semgrep-rules/rules/frappe_correctness.yml \
+            --config=/tmp/frappe-semgrep-rules/rules/hooks.yml \
+            --error \
+            vision

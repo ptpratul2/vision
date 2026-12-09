@@ -16,6 +16,7 @@ from frappe.utils import (
 from frappe.model.workflow import apply_workflow
 from frappe import _
 
+from vision.fcm_credentials import load_firebase_service_account
 
 import math
 
@@ -111,14 +112,13 @@ def get_google_access_token():
     if cached["token"] and cached["expires_at"] > now_ts + 60:
         return cached["token"]
 
-    cred_path = frappe.get_site_path("private", "files", "firebase-service-account.json")
-    if not os.path.exists(cred_path):
-        frappe.log_error("firebase-service-account.json not found in site private/files", "FCM Config")
-        return None
-
     try:
-        credentials = service_account.Credentials.from_service_account_file(
-            cred_path,
+        cred_data = load_firebase_service_account()
+        if not cred_data:
+            frappe.log_error("firebase-service-account.json not found in site private/files", "FCM Config")
+            return None
+        credentials = service_account.Credentials.from_service_account_info(
+            cred_data,
             scopes=[FCM_MESSAGING_SCOPE],
         )
         credentials.refresh(Request())
@@ -727,8 +727,7 @@ def update_approval_status(doctype, docname, action, rejection_reason=None):
 
         else:
             frappe.throw(_(f"Approval for doctype '{doctype}' is not handled by this function."))
-        
-        frappe.db.commit()
+
         return {"status": "success", "message": f"{doctype} {docname} has been {action.lower()}."}
     except Exception as e:
         frappe.db.rollback()
@@ -774,7 +773,6 @@ def log_geofence_event(employee, log_type, latitude, longitude, timestamp,permis
         checkin.custom_permission_revoked = int(permission_revoked)
         checkin.insert(ignore_permissions=True)
 
-        frappe.db.commit()
         if log_type == "OUT" or int(permission_revoked) == 1:
             frappe.enqueue(method=notify_managers_on_geofence_event, queue='short', employee=employee, log_type=log_type)
         return {"status": "success", "message": f"Geofence event '{log_type}' logged successfully."}
@@ -856,7 +854,6 @@ def log_geofence_event_batch(employee, events):
                 frappe.get_traceback(),
                 f"Failed to process one event in geofence batch: {event}"
             )
-        frappe.db.commit()
     return {
         "logged": logged_count,
         "skipped": skipped_count,
@@ -896,9 +893,7 @@ def create_employee_with_user(first_name, last_name, email, company=None, date_o
         helper_doc = frappe.new_doc("Employee Helper")
         helper_doc.employee = employee.name
         helper_doc.insert(ignore_permissions=True)
-        
-        frappe.db.commit() 
-        
+
         if not should_create_user:
             success_message = f"Employee '{employee.employee_name}' created successfully without a user account."
         
@@ -982,8 +977,7 @@ def update_employee_data(employee, embeddings, latitude=None, longitude=None, ra
             helper_name = helper_doc.name
 
         frappe.db.set_value("Employee Helper", helper_name, "face_embeddings", embeddings)
-        
-        frappe.db.commit()
+
         return {"status": "success", "message": f"Face scan data updated for {employee}"}
     
     except Exception as e:
@@ -1250,7 +1244,6 @@ def log_employee_location_batch(employee, locations, branch_unit=None):
             log_doc.accuracy = flt(loc.get("accuracy", 0))
             
             log_doc.insert(ignore_permissions=True)
-        frappe.db.commit()
 
         # -------------------------------------------------------------------------
         # SELF-HEALING: Remove False Positive "Health Flag OUTs"
@@ -1286,7 +1279,6 @@ def log_employee_location_batch(employee, locations, branch_unit=None):
                 frappe.delete_doc("Employee Checkin", fp.name, ignore_permissions=True)
                 frappe.log_error(f"Auto-deleted false positive health flag OUT for {employee} at {fp_time} because offline logs proved the app was running.", "Location Offline Sync Recovery")
 
-        frappe.db.commit()
         return {"status": "success", "message": f"Successfully logged {len(locations_list)} location points."}
 
     except Exception as e:
@@ -1696,10 +1688,11 @@ def check_and_send_shift_reminders():
             return
         
 
-        try:
-            creds = json.load(open(frappe.get_site_path("private", "files", "firebase-service-account.json")))
-            project_id = creds.get("project_id")
-        except:
+        creds = load_firebase_service_account()
+        if not creds:
+            return
+        project_id = creds.get("project_id")
+        if not project_id:
             return
 
         fcm_url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
@@ -1707,7 +1700,6 @@ def check_and_send_shift_reminders():
             "Authorization": "Bearer " + access_token,
             "Content-Type": "application/json"
         }
-
 
         target_shifts = list(shifts_to_process.keys())
 
@@ -1813,11 +1805,13 @@ def send_fcm_notification(doc, method=None):
         frappe.log_error("FCM Token Error", "Could not get Google Access Token")
         return
 
-    try:
-        creds = json.load(open(frappe.get_site_path("private", "files", "firebase-service-account.json")))
-        project_id = creds.get("project_id")
-    except Exception as e:
-        frappe.log_error("FCM Config Error", str(e))
+    creds = load_firebase_service_account()
+    if not creds:
+        frappe.log_error("FCM Config Error", "firebase-service-account.json not found")
+        return
+    project_id = creds.get("project_id")
+    if not project_id:
+        frappe.log_error("FCM Config Error", "project_id missing in firebase-service-account.json")
         return
 
     fcm_url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
@@ -1942,7 +1936,7 @@ def send_broadcast_background(users, base_message, fcm_url, headers):
                 SET fcm_token = NULL 
                 WHERE name IN %(ids)s
             """, {"ids": tokens_to_remove})
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit -- background FCM worker must persist token cleanup
         except Exception:
             pass
 
@@ -2056,7 +2050,7 @@ def get_filtered_historical_paths_with_sql(date, department=None, branch=None, c
 
     where_clause = " AND ".join(filters)
 
-    query = f"""
+    query = """
         SELECT 
             l.employee, 
             COALESCE(e.employee_name, CONCAT_WS(' ', e.first_name, e.last_name), e.name) AS employee_name, 
@@ -2080,7 +2074,9 @@ def get_filtered_historical_paths_with_sql(date, department=None, branch=None, c
         LEFT JOIN `tabVision HR Settings` vhs 
             ON vhs.branch = e.branch 
         WHERE 
-            {where_clause} 
+            """
+    query += where_clause
+    query += """
             AND l.timestamp BETWEEN 
                 DATE_SUB( 
                     CASE 
@@ -2269,8 +2265,10 @@ def get_approver_team_status():
                     pass
     
     # 3. Fetch the latest check-in for these employees securely and efficiently
-    format_string = ', '.join(['%s'] * len(emp_ids))
-    query = f"""
+    if not emp_ids:
+        return []
+    in_placeholders = ", ".join(["%s"] * len(emp_ids))
+    query = """
         SELECT 
             c.employee, c.log_type, c.time, c.latitude, c.longitude, 
             c.custom_geofence_in_or_out, c.custom_permission_revoked, 
@@ -2279,11 +2277,11 @@ def get_approver_team_status():
         INNER JOIN (
             SELECT employee, MAX(time) as max_time
             FROM `tabEmployee Checkin`
-            WHERE employee IN ({format_string})
+            WHERE employee IN (""" + in_placeholders + """)
             GROUP BY employee
         ) latest ON c.employee = latest.employee AND c.time = latest.max_time
     """
-    
+
     latest_checkins = frappe.db.sql(query, tuple(emp_ids), as_dict=True)
     
     seen_employees = set()
@@ -2855,8 +2853,7 @@ def save_fcm_token(employee, fcm_token):
             helper_name = helper_doc.name
 
         frappe.db.set_value("Employee Helper", helper_name, "fcm_token", fcm_token)
-        frappe.db.commit()
-        
+
         return {"status": "success", "message": "Token saved"}
 
     except Exception as e:

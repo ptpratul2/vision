@@ -11,7 +11,7 @@ class TestVisionApp(FrappeTestCase):
 	def test_app_version(self):
 		import vision
 
-		self.assertEqual(vision.__version__, "1.0.0")
+		self.assertEqual(vision.__version__, "1.0.1")
 
 	def test_pyproject_declares_frappe_dependencies(self):
 		import tomllib

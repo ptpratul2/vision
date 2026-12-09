@@ -84,7 +84,9 @@ def is_head_office_employee(employee):
 
 def head_office_branch_condition(alias="e"):
 	"""SQL fragment: employee or attendance custom_branch is Head Office."""
-	return f"({alias}.branch = '{HEAD_OFFICE_BRANCH}' OR att.custom_branch = '{HEAD_OFFICE_BRANCH}')"
+	if alias != "e":
+		frappe.throw(frappe._("Unsupported alias for Head Office branch filter."))
+	return "(e.branch = %(head_office_branch)s OR att.custom_branch = %(head_office_branch)s)"
 
 
 def is_exempt_from_head_office_policy(attendance):

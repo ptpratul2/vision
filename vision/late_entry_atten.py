@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from vision.vision.head_office_policy import (
 	ALLOWED_LATE_EARLY_PER_MONTH,
+	HEAD_OFFICE_BRANCH,
 	calc_working_hours,
 	check_late_entry_early_exit,
 	get_checkin_logs,
@@ -21,19 +22,19 @@ ATTENDANCE_REQUEST_LEAVE_EXEMPT_SQL = """
 
 
 def _head_office_attendance_query(from_date, extra_conditions=""):
-	return frappe.db.sql(
-		f"""
+	query = """
 		SELECT att.name, att.employee, att.attendance_date, att.in_time, att.out_time,
 			att.late_entry, att.early_exit, att.attendance_request
 		FROM `tabAttendance` att
 		INNER JOIN `tabEmployee` e ON e.name = att.employee
 		WHERE att.docstatus = 1
 			AND att.attendance_date >= %(from_date)s
-			AND {head_office_branch_condition("e")}
-			{ATTENDANCE_REQUEST_LEAVE_EXEMPT_SQL}
-			{extra_conditions}
-		""",
-		{"from_date": from_date},
+			AND """
+	query += head_office_branch_condition("e")
+	query += ATTENDANCE_REQUEST_LEAVE_EXEMPT_SQL + extra_conditions
+	return frappe.db.sql(
+		query,
+		{"from_date": from_date, "head_office_branch": HEAD_OFFICE_BRANCH},
 		as_dict=True,
 	)
 
@@ -119,7 +120,7 @@ def process_immediate_policy_violations(from_date="2026-04-01"):
 			if not amended:
 				continue
 			converted += 1
-			frappe.db.commit()
+			frappe.db.commit()  # nosemgrep: frappe-manual-commit -- scheduler job persists each amendment before continuing
 		except Exception as e:
 			frappe.log_error(
 				f"Failed immediate policy action for {record.employee} on {record.attendance_date}: {e!s}",
@@ -159,7 +160,7 @@ def sync_late_entry_flags(from_date="2026-04-01"):
 			updated += 1
 
 	if updated:
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep: frappe-manual-commit -- scheduler batch updates many attendance rows
 
 	return updated
 
@@ -234,7 +235,7 @@ def process_attendance_policy():
 							),
 						)
 
-					frappe.db.commit()
+					frappe.db.commit()  # nosemgrep: frappe-manual-commit -- scheduler persists each policy amendment
 
 				except Exception as e:
 					frappe.log_error(

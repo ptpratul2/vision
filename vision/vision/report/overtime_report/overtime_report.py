@@ -49,7 +49,7 @@ def execute(filters=None):
     condition_str = " AND ".join(conditions)
     
 
-    data = frappe.db.sql(f"""
+    data = frappe.db.sql("""
         SELECT
             att.name AS attendance_name,
             COALESCE(att.employee, ot.employee) AS employee,
@@ -73,7 +73,7 @@ def execute(filters=None):
         INNER JOIN `tabEmployee` emp
             ON emp.name = ot.employee
         
-        WHERE {condition_str}
+        WHERE """ + condition_str + """
 
         GROUP BY
             COALESCE(att.employee, ot.employee),

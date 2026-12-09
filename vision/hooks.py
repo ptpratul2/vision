@@ -128,17 +128,13 @@ after_migrate = [
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
-
-override_doctype_class = {
-        "Attendance": "vision.vision.api.vision" ,
-        "Attendance Request": "vision.overrides.attendance_request.CustomAttendanceRequest",
-        "Compensatory Leave Request": "vision.vision.compoff.CompOff",
-        "Leave Policy Assignment": "vision.overrides.leave_policy_assignment.CustomLeavePolicyAssignment",
-        "Salary Slip": "vision.overrides.salary_slip.CustomSalarySlip"
-        } 
+extend_doctype_class = {
+	"Attendance": "vision.vision.api.vision",
+	"Attendance Request": "vision.overrides.attendance_request.CustomAttendanceRequest",
+	"Compensatory Leave Request": "vision.vision.compoff.CompOff",
+	"Leave Policy Assignment": "vision.overrides.leave_policy_assignment.CustomLeavePolicyAssignment",
+	"Salary Slip": "vision.overrides.salary_slip.CustomSalarySlip",
+}
 
 
      
