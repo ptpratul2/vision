@@ -17,7 +17,7 @@ class TestVisionApp(FrappeTestCase):
 		import tomllib
 
 		root = Path(__file__).resolve().parents[2]
-		data = tomllib.loads(root.joinpath("pyproject.toml").read_bytes())
+		data = tomllib.loads(root.joinpath("pyproject.toml").read_text(encoding="utf-8"))
 		deps = data["tool"]["bench"]["frappe-dependencies"]
 		self.assertIn("frappe", deps)
 		self.assertIn("hrms", deps)
