@@ -736,7 +736,7 @@ def update_approval_status(doctype, docname, action, rejection_reason=None):
     finally:
         frappe.flags.ignore_permissions = False
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def log_geofence_event(employee, log_type, latitude, longitude, timestamp,permission_revoked=0): 
     if not all([employee, log_type, latitude, longitude, timestamp]): 
         frappe.throw("Employee, Log Type, Latitude, Longitude, and Timestamp are required.")
@@ -780,7 +780,7 @@ def log_geofence_event(employee, log_type, latitude, longitude, timestamp,permis
     except Exception as e:
         frappe.log_error(frappe.get_traceback(), "Geofence Event Logging Failed")
         frappe.throw(f"An error occurred while logging geofence event: {str(e)}")
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def log_geofence_event_batch(employee, events):
     if not employee or not events:
         frappe.throw("Employee ID and a list of events are required.")
@@ -1790,7 +1790,7 @@ def has_employee_checked_in(employee, date_str):
         }
     )
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def send_fcm_notification(doc, method=None):
     """
     Unified Production Handler:

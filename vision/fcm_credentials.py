@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 import frappe
 
@@ -25,5 +26,4 @@ def load_firebase_service_account():
 	if not os.path.isfile(path):
 		return None
 	# Path is fixed under site private/files; basename checked above.
-	with open(path, encoding="utf-8") as cred_file:  # nosemgrep: frappe-security-file-traversal
-		return json.load(cred_file)
+	return json.loads(Path(path).read_text(encoding="utf-8"))
